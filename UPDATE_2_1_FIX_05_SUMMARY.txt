@@ -1,0 +1,13 @@
+Update 2.1 — Fix 05
+
+Root causes confirmed from the supplied Playwright traces:
+1. Sign-in API requests were answered with HTTP 429 Too Many Requests. The Playwright server uses `next start`, which runs with NODE_ENV=production; the previous test-mode condition therefore left the five-attempt rate limit enabled during E2E.
+2. The authentication success E2E created a user with no application role. The dashboard correctly denied that roleless account because it did not have dashboard.view.
+
+Changes:
+- The E2E-only sign-in threshold is now activated by NASQ_E2E_TEST_MODE=1 when BETTER_AUTH_URL uses a loopback hostname. The normal limit remains five attempts per 60 seconds for every non-local host and whenever the test flag is absent.
+- The authentication sign-in/sign-out E2E uses an Admin role fixture and cleans it up after the test.
+
+Database/schema: unchanged.
+Migrations/seed: not required.
+.env: do not replace or edit.

@@ -1,0 +1,16 @@
+Update 1.6 — PWA Installability
+
+Implemented from Master Brief v1.1 and Phase 0 UI/UX v1.0.
+
+- Next.js App Router manifest with Arabic app identity, start URL, scope, standalone mode, and Nasq palette.
+- 192x192 and 512x512 PWA icons plus 180x180 Apple Touch Icon, derived from the existing brand mark.
+- Apple web-app metadata and theme color.
+- Install CTA in the public header, desktop dashboard header, and mobile dashboard navigation.
+- Uses beforeinstallprompt only when supplied by the browser.
+- iOS Safari and unsupported-browser installation instructions.
+- Detects appinstalled and standalone display mode.
+- Adds automated Playwright coverage.
+
+Not included: Service Worker, offline database, offline POS, background sync, or work-data cache.
+
+Production HTTPS must be enabled at the hosting/reverse-proxy layer and verified on the deployed domain.

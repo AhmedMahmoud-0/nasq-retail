@@ -1,0 +1,14 @@
+NASQ — Update 1.5: Business Settings & Audit
+
+This Patch adds:
+- Store name, currency, and time-zone settings.
+- One primary V1 branch and one primary warehouse.
+- Append-only audit events for initial setup, initial Admin, user creation, role changes, status changes, and store-settings changes.
+- A protected Settings page and a protected read-only Audit Log page.
+- An idempotent seed command that provisions the first Admin using Better Auth password hashing.
+
+No new dependencies are introduced. The Patch changes Prisma schema and adds one migration.
+The initial Admin password is provided temporarily through .env, is hashed by Better Auth, and is not written to audit data. Remove it from .env after seeding.
+Currency and time zone remain blank unless set as optional seed variables or configured by the Admin in the Settings page.
+
+Required validation: db:validate, db:migrate, db:generate, db:seed, db:check, lint, typecheck, unit, integration, E2E, and production build.

@@ -1,0 +1,28 @@
+Update 2.1 — Categories
+
+Only files new or changed relative to the accepted Update 1.6 baseline (including Fix 01, Fix 02, and Fix 03) are included.
+
+UPDATE_2_1_APPLY.md
+UPDATE_2_1_FILE_GUIDE.md
+UPDATE_2_1_SUMMARY.txt
+docs/catalog-categories.md
+prisma/migrations/20261201200000_add_categories/migration.sql
+prisma/schema.prisma
+src/app/api/admin/categories/[categoryId]/image/route.ts
+src/app/api/admin/categories/[categoryId]/route.ts
+src/app/api/admin/categories/route.ts
+src/app/api/catalog/categories/[categoryId]/image/route.ts
+src/app/dashboard/categories/page.tsx
+src/components/catalog/categories-management.tsx
+src/components/layout/dashboard-shell.tsx
+src/modules/README.md
+src/modules/catalog/category-management.ts
+src/modules/catalog/image-validation.ts
+src/modules/catalog/types.ts
+src/modules/catalog/validation.ts
+src/modules/users/navigation.ts
+tests/e2e/categories.spec.ts
+tests/integration/categories.test.ts
+tests/unit/category-image-validation.test.ts
+tests/unit/category-validation.test.ts
+tests/unit/dashboard-navigation.test.ts

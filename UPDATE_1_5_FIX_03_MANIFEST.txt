@@ -1,0 +1,7 @@
+NASQ Update 1.5 — Fix 03
+Changed files:
+- scripts/seed-initial-data.ts
+Added files:
+- UPDATE_1_5_FIX_03_APPLY.md
+Purpose:
+- Repair idempotent seeding of the canonical MAIN branch and warehouse records.

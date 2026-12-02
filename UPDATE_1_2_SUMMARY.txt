@@ -1,0 +1,44 @@
+NASQ RETAIL — UPDATE 1.2 AUTHENTICATION
+
+BASE
+- Built on the accepted Update 1.1 single-local-database package.
+- No Docker, Docker Compose, or embedded database service.
+- Uses the existing PostgreSQL database and DATABASE_URL.
+
+IMPLEMENTED
+- Email/password sign-in and sign-out using Better Auth.
+- Persistent authentication records in the same PostgreSQL database.
+- Seven-day sessions with refresh after one day of use.
+- Server-side protection for /dashboard.
+- Reusable server helpers for protected pages and protected API handlers.
+- Protected GET /api/me endpoint used to verify API session enforcement.
+- Public sign-up disabled in the application authentication instance.
+- Generic invalid-credentials message and explicit sign-in rate limit.
+- Arabic RTL login and temporary protected verification dashboard.
+- Prisma migration for User, Session, Account, and Verification tables.
+- Integration and Playwright tests for valid/invalid credentials, password hashing,
+  expired sessions, sign-out, and anonymous access rejection.
+
+INTENTIONALLY NOT INCLUDED
+- User/role/permission administration (Update 1.3).
+- Admin layout and navigation (Update 1.4).
+- First Admin account and business seed data (Update 1.5).
+- Public registration, password recovery, email verification, or customer profiles.
+
+ENVIRONMENT
+- Keep the existing DATABASE_URL unchanged.
+- Add BETTER_AUTH_SECRET and BETTER_AUTH_URL to the existing local .env file.
+- Do not put .env or passwords into this ZIP or source control.
+
+DATABASE
+- One database only: nasq_retail.
+- Apply the included migration with: npm run db:migrate
+- Regenerate Prisma Client with: npm run db:generate
+
+VALIDATION NOTE
+- Source syntax and archive contents were statically checked during packaging.
+- Full npm install, Prisma CLI validation, tests, ESLint, TypeScript typecheck, and
+  Next.js production build were not executable in the packaging environment because
+  it provides Node.js 22, while this project requires Node.js 24, and the package
+  registry was unavailable. Run the documented checks on the Node.js 24 development
+  machine before accepting Update 1.2 as complete.

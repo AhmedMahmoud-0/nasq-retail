@@ -1,0 +1,10 @@
+NASQ Update 1.5 — Fix 02
+
+Replace these five files only:
+- playwright.config.ts
+- tests/e2e/authentication.spec.ts
+- tests/e2e/business-settings.spec.ts
+- tests/e2e/dashboard-layout.spec.ts
+- tests/e2e/permissions.spec.ts
+
+No application runtime files or database files are included.

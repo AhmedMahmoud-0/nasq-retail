@@ -1,0 +1,5 @@
+NASQ Update 1.3 Fix 01
+Patch only: 2 replaced files.
+Root cause: the full E2E suite performs more than five email sign-ins in one minute; the intended production rate limiter rejected subsequent test logins.
+Fix: preserve 5/minute for normal and production use; set 100/minute only on the dedicated Playwright-launched non-production server using NASQ_E2E_TEST_MODE=1.
+No database, dependency, or .env changes.

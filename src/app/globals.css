@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  --nasq-background: #f6f3ee;
+  --nasq-foreground: #292724;
+  --nasq-accent: #b6a38f;
+  --nasq-surface-muted: #e8e1d8;
+  --nasq-surface: #ffffff;
+  --nasq-text-secondary: #75695d;
+  --nasq-success: #2f6b4f;
+  --nasq-danger: #a33a32;
+  --nasq-warning: #8a5a16;
+  --nasq-info: #315e83;
+  --radius-card: 12px;
+  --radius-control: 10px;
+}
+
+@theme inline {
+  --color-background: var(--nasq-background);
+  --color-foreground: var(--nasq-foreground);
+  --font-sans: var(--font-ibm-plex-arabic), Tahoma, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--nasq-background); }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--nasq-background);
+  color: var(--nasq-foreground);
+  font-family: var(--font-ibm-plex-arabic), Tahoma, Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+button, input, textarea, select { font: inherit; }
+::selection { background: var(--nasq-accent); color: var(--nasq-foreground); }

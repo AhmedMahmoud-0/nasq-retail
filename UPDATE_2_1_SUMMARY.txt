@@ -1,0 +1,13 @@
+Update 2.1 — Categories
+
+Implemented:
+- Root categories and one nested child level.
+- Create/update, Arabic names, optional description, stable slug, numeric ordering.
+- Active/inactive state with parent-child safeguards and database-level checks for self-parenting and supported sort order.
+- PNG/JPEG/WebP category image upload (3 MiB max), replacement and removal.
+- PostgreSQL BYTEA storage for category image assets within this bounded scope.
+- AuditLog records for category metadata and image changes.
+- Admin-only page and endpoints using the existing catalog.manage permission.
+- Unit, integration, and E2E test coverage.
+
+No physical category delete, products, variants, inventory, POS, or sample seed categories are included.

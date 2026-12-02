@@ -1,0 +1,16 @@
+NASQ — UPDATE 1.3: USERS & PERMISSIONS
+Patch package only. Base: accepted Update 1.2 + Fix 01 + Fix 02.
+
+Scope delivered:
+- DB-backed Role, Permission, UserRole, RolePermission.
+- V1 assigns one built-in identity role per account; multi-role/custom-role assignment is deferred.
+- User active/inactive state.
+- Seeded Admin, Cashier, Customer roles and starter permission matrix.
+- Server permission enforcement for page and API access.
+- Protected APIs for listing/creating users, role assignment, activation/deactivation, and role matrix.
+- Arabic starter management pages for Users and Roles & Permissions.
+- Cashier finance denial, Customer admin denial, inactive-user session invalidation, last-admin safeguards, and strict input validation tests.
+
+The first real Admin account remains scheduled for Update 1.5. Public sign-up stays disabled.
+
+No dependency changes and no new environment variables.

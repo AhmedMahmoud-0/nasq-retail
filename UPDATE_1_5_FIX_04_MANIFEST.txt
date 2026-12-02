@@ -1,0 +1,11 @@
+Update 1.5 — Fix 04
+
+Changed:
+- playwright.config.ts
+
+Purpose:
+- Disable parallel E2E execution for a shared local PostgreSQL test database.
+- Force one Playwright worker.
+- Keep Playwright responsible for starting Next.js with NASQ_E2E_TEST_MODE=1.
+
+No application, Prisma schema, migration, seed, or database data changes.
