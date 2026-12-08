@@ -29,6 +29,25 @@ function NavigationIcon({ name }: { name: DashboardNavigationIcon }) {
     "aria-hidden": true as const,
   };
 
+  if (name === "pos") {
+    return (
+      <svg {...common}>
+        <path d="M4 5v14M7 5v14M10 5v14M14 5v14M17 5v14M20 5v14" />
+        <path d="M2.5 8h2M19.5 16h2" />
+      </svg>
+    );
+  }
+
+  if (name === "products") {
+    return (
+      <svg {...common}>
+        <path d="m4 7 8-4 8 4-8 4z" />
+        <path d="M4 7v10l8 4 8-4V7M12 11v10" />
+        <path d="m8 5 8 4" />
+      </svg>
+    );
+  }
+
   if (name === "categories") {
     return (
       <svg {...common}>
@@ -66,6 +85,55 @@ function NavigationIcon({ name }: { name: DashboardNavigationIcon }) {
     );
   }
 
+  if (name === "inventory") {
+    return (
+      <svg {...common}>
+        <path d="M4 5.5h16v14H4z" />
+        <path d="M4 10h16M9 5.5v14M15 5.5v14" />
+        <path d="M7 8h.01M12 8h.01M18 8h.01" />
+      </svg>
+    );
+  }
+
+  if (name === "suppliers") {
+    return (
+      <svg {...common}>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20" />
+        <path d="M16 5.5a3 3 0 0 1 0 5.8M17 14.5a4.5 4.5 0 0 1 3.5 4.4V20" />
+      </svg>
+    );
+  }
+
+  if (name === "purchasing") {
+    return (
+      <svg {...common}>
+        <path d="M4 4h2l2.1 11.2a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 1.9-1.4L21 9H7" />
+        <circle cx="10" cy="20" r="1" />
+        <circle cx="18" cy="20" r="1" />
+        <path d="M10 12h7M13.5 8.5v7" />
+      </svg>
+    );
+  }
+
+  if (name === "finance") {
+    return (
+      <svg {...common}>
+        <path d="M3 9h18M5 9v10m4-10v10m6-10v10m4-10v10M3 21h18M12 3 3 7h18z" />
+      </svg>
+    );
+  }
+
+  if (name === "orders") {
+    return (
+      <svg {...common}>
+        <path d="M7 4h10l2 2v14H5V4z" />
+        <path d="M9 9h6M9 13h6M9 17h3" />
+        <path d="m15 4 0 3 3 0" />
+      </svg>
+    );
+  }
+
   if (name === "audit") {
     return (
       <svg {...common}>
@@ -98,9 +166,9 @@ function MenuIcon({ open }: { open: boolean }) {
 }
 
 function isActivePath(pathname: string, href: string) {
-  return href === "/dashboard"
-    ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/dashboard") return pathname === href;
+  if (href === "/dashboard/pos") return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function NavigationLinks({

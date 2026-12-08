@@ -19,7 +19,13 @@ test("admin receives the shared dashboard shell and its permitted navigation", a
     await signIn(page, user);
     await expect(page.getByRole("navigation", { name: "التنقل الرئيسي" })).toBeVisible();
     await expect(page.getByRole("link", { name: "لوحة التحكم" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: "المنتجات" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "المخزون" })).toBeVisible();
     await expect(page.getByRole("link", { name: "المستخدمون" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "القيود اليومية" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "الخزينة والبنوك" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "المقبوضات والمدفوعات" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "المصروفات" })).toBeVisible();
     await expect(page.getByRole("link", { name: "الأدوار والصلاحيات" })).toBeVisible();
     await expect(page.getByRole("link", { name: "إعدادات النشاط" })).toBeVisible();
     await expect(page.getByRole("link", { name: "سجل التدقيق" })).toBeVisible();
@@ -38,6 +44,8 @@ test("cashier navigation contains no administration links", async ({ page }) => 
     await signIn(page, user);
     const navigation = page.getByRole("navigation", { name: "التنقل الرئيسي" });
     await expect(navigation.getByRole("link", { name: "لوحة التحكم" })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: "المنتجات" })).toHaveCount(0);
+    await expect(navigation.getByRole("link", { name: "المخزون" })).toBeVisible();
     await expect(navigation.getByRole("link", { name: "المستخدمون" })).toHaveCount(0);
     await expect(navigation.getByRole("link", { name: "الأدوار والصلاحيات" })).toHaveCount(0);
     await expect(navigation.getByRole("link", { name: "إعدادات النشاط" })).toHaveCount(0);

@@ -10,6 +10,7 @@ describe("NASQ role permission policy", () => {
 
   it("does not grant financial access to cashier", () => {
     expect(hasPermissionFromRoleKeys(["cashier"], "pos.sales.create")).toBe(true);
+    expect(hasPermissionFromRoleKeys(["cashier"], "pos.sales.view")).toBe(true);
     expect(hasPermissionFromRoleKeys(["cashier"], "finance.view")).toBe(false);
     expect(hasPermissionFromRoleKeys(["cashier"], "finance.manage")).toBe(false);
   });

@@ -1,0 +1,16 @@
+Nasq Update 5.2 — Fix 05: Select the exact POS variant by ID
+
+Replace:
+- src/components/pos/pos-workspace.tsx
+- tests/e2e/pos-interface.spec.ts
+
+Root cause addressed:
+The E2E selector used hasText: searchSku. The fixture also creates an unavailable SKU `${searchSku}-EMPTY`, so substring matching selected two buttons and Playwright correctly raised a strict-mode violation.
+
+Fix:
+- Each variant choice button now exposes a stable test id containing its variant ID.
+- The E2E test selects the exact fixture variant by `searchVariantId`.
+- This preserves the disabled out-of-stock variant and does not weaken the test or alter POS behavior.
+
+This ZIP is a consolidated replacement for the earlier 5.2 fixes. Replace both files with these versions; do not reapply Fix 01–04 afterward.
+No schema, migration, dependency, or permission changes.

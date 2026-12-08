@@ -23,6 +23,71 @@ describe("business settings and audit trail", () => {
     expect(adminCount).toBeGreaterThanOrEqual(1);
   });
 
+  it("locks the business currency after a journal has been posted", async () => {
+    const current = await testPrisma.storeSettings.findUniqueOrThrow({ where: { id: "default" } });
+    const originalCurrency = current.currencyCode;
+    const configuredCurrency = originalCurrency ?? "EGP";
+    if (!originalCurrency) {
+      await testPrisma.storeSettings.update({ where: { id: "default" }, data: { currencyCode: configuredCurrency } });
+    }
+    const lockActorId = `settings-currency-lock-${randomUUID()}`;
+    const journalId = `settings-currency-journal-${randomUUID()}`;
+    const now = new Date();
+    await testPrisma.user.create({
+      data: {
+        id: lockActorId,
+        name: "اختبار قفل عملة النشاط",
+        email: `nasq-currency-lock-${lockActorId}@example.test`,
+        emailVerified: false,
+        createdAt: now,
+        updatedAt: now,
+        isActive: true,
+      },
+    });
+
+    await testPrisma.journalEntry.create({
+      data: {
+        id: journalId,
+        number: `JE-LOCK-${randomUUID().slice(0, 8).toUpperCase()}`,
+        entryDate: now,
+        description: "قيد مرحّل لاختبار تثبيت عملة النشاط",
+        status: "POSTED",
+        sourceType: "MANUAL",
+        currencyCode: configuredCurrency,
+        totalDebit: "1.00",
+        totalCredit: "1.00",
+        createdByUserId: lockActorId,
+        postedByUserId: lockActorId,
+        postedAt: now,
+        lines: {
+          create: [
+            { chartAccountId: "coa-1110", lineOrder: 1, accountCodeSnapshot: "1110", accountNameSnapshot: "الخزينة النقدية", debit: "1.00", credit: "0.00" },
+            { chartAccountId: "coa-3100", lineOrder: 2, accountCodeSnapshot: "3100", accountNameSnapshot: "رأس المال", debit: "0.00", credit: "1.00" },
+          ],
+        },
+      },
+    });
+
+    const alternateCurrency = configuredCurrency === "USD" ? "EGP" : "USD";
+    try {
+      await expect(updateBusinessSettings({
+        storeName: current.storeName,
+        currencyCode: alternateCurrency,
+        timeZone: current.timeZone ?? "Africa/Cairo",
+      }, lockActorId)).rejects.toMatchObject({ code: "BUSINESS_CURRENCY_LOCKED" });
+      const unchanged = await testPrisma.storeSettings.findUniqueOrThrow({ where: { id: "default" }, select: { currencyCode: true } });
+      expect(unchanged.currencyCode).toBe(configuredCurrency);
+    } finally {
+      await testPrisma.journalEntryLine.deleteMany({ where: { journalEntryId: journalId } });
+      await testPrisma.journalEntry.deleteMany({ where: { id: journalId } });
+      await testPrisma.auditLog.deleteMany({ where: { actorUserId: lockActorId } });
+      await testPrisma.user.deleteMany({ where: { id: lockActorId } });
+      if (!originalCurrency) {
+        await testPrisma.storeSettings.update({ where: { id: "default" }, data: { currencyCode: null } });
+      }
+    }
+  });
+
   it("updates store settings and records before/after values transactionally", async () => {
     const current = await testPrisma.storeSettings.findUnique({ where: { id: "default" } });
     if (!current) throw new Error("Initial store settings are missing. Run npm run db:seed before integration tests.");
@@ -47,8 +112,8 @@ describe("business settings and audit trail", () => {
     };
     const next = {
       storeName: `نَسَق اختبار ${actorId.slice(0, 6)}`,
-      currencyCode: "EGP",
-      timeZone: "Africa/Cairo",
+      currencyCode: original.currencyCode,
+      timeZone: original.timeZone ?? "Africa/Cairo",
     };
 
     try {
@@ -62,7 +127,7 @@ describe("business settings and audit trail", () => {
       });
       createdAuditIds.push(audit.id);
       expect(audit.beforeData).toMatchObject({ storeName: original.storeName });
-      expect(audit.afterData).toMatchObject({ storeName: next.storeName, currencyCode: "EGP" });
+      expect(audit.afterData).toMatchObject({ storeName: next.storeName, currencyCode: next.currencyCode });
 
       const listed = await listAuditLogs(1, 50, "BUSINESS_SETTINGS_UPDATED");
       expect(listed.logs.some((log) => log.id === audit.id)).toBe(true);

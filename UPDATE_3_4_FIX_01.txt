@@ -1,0 +1,17 @@
+Nasq Update 3.4 - Fix 01
+
+Changed file:
+- tests/unit/dashboard-navigation.test.ts
+
+Reason:
+The Purchasing update correctly adds /dashboard/purchasing to Admin navigation,
+protected by purchasing.view. The existing Admin navigation unit-test expectation
+still reflected the pre-Purchasing route list. This patch updates that expectation.
+Cashier and Customer expected routes remain unchanged.
+
+Apply:
+Extract this ZIP into the project root and replace the matching file.
+No database migration is required.
+
+Re-run:
+npm run test:unit

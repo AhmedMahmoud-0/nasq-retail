@@ -1,0 +1,9 @@
+Nasq Retail — Update 2.2 Fix 01
+
+Files included:
+- src/modules/catalog/product-management.ts
+- UPDATE_2_2_FIX_01_APPLY.md
+
+Scope:
+- Narrow copyImageBytes() return type to Uint8Array<ArrayBuffer> so the copied image bytes satisfy Prisma 7.10.1 Bytes input typing.
+- No schema, migration, database, runtime behavior, or business-rule changes.

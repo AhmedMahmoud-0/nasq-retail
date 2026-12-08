@@ -1,4 +1,5 @@
 import "server-only";
+import { Prisma } from "@/generated/prisma/client";
 import { AppError } from "@/server/errors/app-error";
 import { getPrismaClient } from "@/server/db/prisma";
 import type { BusinessSettingsInput } from "./validation";
@@ -49,6 +50,7 @@ export async function updateBusinessSettings(input: BusinessSettingsInput, actor
   const prisma = getPrismaClient();
 
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT "id" FROM "StoreSettings" WHERE "id" = 'default' FOR UPDATE`);
     const current = await tx.storeSettings.findUnique({ where: { id: "default" } });
     if (!current) {
       throw new AppError("لم يتم إنشاء الإعدادات الأولية بعد. نفّذ تهيئة النظام أولًا.", {
@@ -72,6 +74,22 @@ export async function updateBusinessSettings(input: BusinessSettingsInput, actor
     );
 
     if (!hasChanges) return current;
+
+    if (current.currencyCode !== null && current.currencyCode !== input.currencyCode) {
+      const [journalEntryCount, purchaseDocumentCount, openingBalanceSet, openingBalanceLineCount] = await Promise.all([
+        tx.journalEntry.count(),
+        tx.purchaseInvoice.count(),
+        tx.openingBalanceSet.findUnique({ where: { id: "initial" }, select: { status: true } }),
+        tx.openingBalanceLine.count({ where: { openingBalanceSetId: "initial" } }),
+      ]);
+      if (journalEntryCount > 0 || purchaseDocumentCount > 0 || openingBalanceSet?.status === "FINALIZED" || openingBalanceLineCount > 0) {
+        throw new AppError("لا يمكن تغيير عملة النشاط بعد إنشاء قيود محاسبية أو مستندات شراء أو إدخال أرصدة افتتاحية. استخدم إجراء تحويل عملة معتمدًا في تحديث مستقل.", {
+          code: "BUSINESS_CURRENCY_LOCKED",
+          statusCode: 409,
+          exposeMessage: true,
+        });
+      }
+    }
 
     const updated = await tx.storeSettings.update({
       where: { id: "default" },

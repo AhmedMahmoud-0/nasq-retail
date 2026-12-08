@@ -1,0 +1,12 @@
+NASQ — Phase 2 / Update 2.3 / Fix 01
+
+Patch-only archive.
+
+Root cause: Update 2.3 archive omitted the product-card navigation link to the variants page.
+
+Files included:
+- UPDATE_2_3_FIX_01_APPLY.md
+- UPDATE_2_3_FIX_01_PATCH_MANIFEST.txt
+- src/components/catalog/products-management.tsx
+
+No database migration or schema change.

@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createRoleCredentialUser, deleteRoleCredentialUser } from "../helpers/role-fixtures";
 
-async function signIn(page: Page, user: { email: string; password: string }) {
+async function signIn(
+  page: Page,
+  user: { email: string; password: string },
+  expectedDestination: "/dashboard" | "/dashboard/pos" = "/dashboard",
+) {
   await page.goto("/login");
   await page.getByLabel("البريد الإلكتروني").fill(user.email);
   await page.getByLabel("كلمة المرور").fill(user.password);
@@ -11,7 +15,7 @@ async function signIn(page: Page, user: { email: string; password: string }) {
   });
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   expect((await responsePromise).ok()).toBe(true);
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(new RegExp(`${expectedDestination.replaceAll("/", "\\/")}$`));
 }
 
 test("Admin can view business settings, primary branch, and the audit log", async ({ page }) => {
@@ -39,7 +43,7 @@ test("Admin can view business settings, primary branch, and the audit log", asyn
 test("Cashier cannot open business settings or the audit log", async ({ page }) => {
   const user = await createRoleCredentialUser("cashier");
   try {
-    await signIn(page, user);
+    await signIn(page, user, "/dashboard/pos");
     await expect(page.getByRole("link", { name: "إعدادات النشاط" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "سجل التدقيق" })).toHaveCount(0);
 

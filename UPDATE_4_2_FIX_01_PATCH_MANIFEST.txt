@@ -1,0 +1,8 @@
+Nasq Update 4.2 – Fix 01
+
+Changed files:
+- src/modules/accounting/journal-entries.ts
+- src/modules/accounting/journal-entry-validation.ts
+- tests/integration/purchasing.test.ts
+
+No database schema changes. No migration required.

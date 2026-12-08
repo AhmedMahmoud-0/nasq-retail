@@ -1,0 +1,23 @@
+Nasq Update 6.1 — Patch Manifest
+
+Replaced:
+  src/app/page.tsx
+  tests/e2e/home.spec.ts
+
+Added:
+  src/modules/storefront/storefront.ts
+  src/modules/storefront/storefront-formatting.ts
+  src/components/storefront/storefront-header.tsx
+  src/components/storefront/storefront-footer.tsx
+  src/components/storefront/storefront-layout.tsx
+  src/components/storefront/storefront-product-card.tsx
+  src/components/storefront/storefront-product-details.tsx
+  src/components/storefront/storefront-catalog-view.tsx
+  src/app/shop/page.tsx
+  src/app/shop/category/[slug]/page.tsx
+  src/app/product/[slug]/page.tsx
+  tests/e2e/storefront.spec.ts
+  tests/unit/storefront-formatting.test.ts
+  docs/storefront-ui.md
+
+No Prisma schema or migration changes.

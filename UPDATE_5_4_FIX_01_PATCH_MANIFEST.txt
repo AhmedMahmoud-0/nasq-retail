@@ -1,0 +1,9 @@
+Update: 5.4 — POS Cashier Sessions — Fix 01
+Files:
+- src/modules/pos/pos-sales.ts
+- src/components/pos/pos-workspace.tsx
+- UPDATE_5_4_FIX_01_APPLY.md
+Changes:
+- TS18047: explicit null narrowing for previous.cashMovement.
+- ESLint react-hooks/set-state-in-effect: move initial session state updates after awaited fetch; keep loading state for manual refresh call sites.
+Database changes: none. Do not rerun migrations for this fix.

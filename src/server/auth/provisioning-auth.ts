@@ -4,6 +4,6 @@ import { createAuthOptions } from "./auth-options";
 import { getPrismaClient } from "../db/prisma";
 
 // This instance is server-only and is never mounted as an HTTP handler.
-// Public sign-up remains disabled on the application's exposed auth route.
+// Managed users receive only the roles explicitly assigned by the admin provisioning flow.
 const prisma = getPrismaClient();
 export const provisioningAuth = betterAuth(createAuthOptions(prisma, false, false));

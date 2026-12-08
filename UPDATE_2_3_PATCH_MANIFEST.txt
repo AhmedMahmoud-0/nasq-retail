@@ -1,0 +1,24 @@
+NASQ — Phase 2 / Update 2.3 Product Variants
+Patch-only archive. Apply over a project with Update 2.2 and Fix 01 already applied.
+
+Files included:
+- UPDATE_2_3_APPLY.md
+- UPDATE_2_3_PATCH_MANIFEST.txt
+- docs/catalog-variants.md
+- prisma/schema.prisma
+- prisma/migrations/20261202170000_add_product_variants/migration.sql
+- src/app/api/admin/attributes/route.ts
+- src/app/api/admin/attributes/[attributeId]/values/route.ts
+- src/app/api/admin/products/[productId]/variants/route.ts
+- src/app/api/admin/products/[productId]/variants/[variantId]/route.ts
+- src/app/dashboard/products/[productId]/variants/page.tsx
+- src/components/catalog/product-variants-management.tsx
+- src/modules/catalog/variant-management.ts
+- src/modules/catalog/variant-types.ts
+- src/modules/catalog/variant-validation.ts
+- tests/e2e/variants.spec.ts
+- tests/integration/variants.test.ts
+- tests/unit/variant-validation.test.ts
+
+Database migration: 20261202170000_add_product_variants
+No package.json, package-lock.json, .env, or seed file is modified.

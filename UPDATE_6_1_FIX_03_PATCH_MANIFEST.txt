@@ -1,0 +1,3 @@
+tests/e2e/home.spec.ts
+tests/e2e/storefront.spec.ts
+UPDATE_6_1_FIX_03_APPLY.md

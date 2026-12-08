@@ -4,8 +4,31 @@ import { ROLE_PERMISSION_KEYS, type RoleKey } from "../../src/modules/users/perm
 
 describe("dashboard navigation permissions", () => {
   it.each([
-    ["admin", ["/dashboard", "/dashboard/categories", "/dashboard/users", "/dashboard/roles", "/dashboard/settings", "/dashboard/audit"]],
-    ["cashier", ["/dashboard"]],
+    [
+      "admin",
+      [
+        "/dashboard",
+        "/dashboard/pos",
+        "/dashboard/pos/sales",
+        "/dashboard/orders",
+        "/dashboard/products",
+        "/dashboard/categories",
+        "/dashboard/inventory",
+        "/dashboard/suppliers",
+        "/dashboard/purchasing",
+        "/dashboard/finance/chart-of-accounts",
+        "/dashboard/finance/journal-entries",
+        "/dashboard/finance/cash-accounts",
+        "/dashboard/finance/cash-movements",
+        "/dashboard/finance/expenses",
+        "/dashboard/finance/reports",
+        "/dashboard/users",
+        "/dashboard/roles",
+        "/dashboard/settings",
+        "/dashboard/audit",
+      ],
+    ],
+    ["cashier", ["/dashboard", "/dashboard/pos", "/dashboard/pos/sales", "/dashboard/inventory"]],
     ["customer", []],
   ] as const)("shows only routes granted to the %s role", (role, expectedRoutes) => {
     const permissions = new Set<string>(ROLE_PERMISSION_KEYS[role as RoleKey]);
@@ -14,7 +37,7 @@ describe("dashboard navigation permissions", () => {
   });
 
   it("does not infer access from an unrecognized permission", () => {
-    const navigation = getDashboardNavigation(new Set(["finance.view", "unknown.permission"]));
+    const navigation = getDashboardNavigation(new Set(["unknown.permission"]));
     expect(navigation).toEqual([]);
   });
 });

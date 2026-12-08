@@ -2,4 +2,12 @@
 
 import { createAuthClient } from "better-auth/react";
 
-export const { signIn, signOut, useSession } = createAuthClient();
+export const {
+  signIn,
+  signUp,
+  signOut,
+  useSession,
+  changePassword,
+  requestPasswordReset,
+  resetPassword,
+} = createAuthClient();

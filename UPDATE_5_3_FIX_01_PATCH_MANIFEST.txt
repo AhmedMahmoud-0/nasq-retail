@@ -1,0 +1,2 @@
+src/components/finance/journal-entries-management.tsx
+src/modules/pos/pos-sales.ts

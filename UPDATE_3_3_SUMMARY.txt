@@ -1,0 +1,17 @@
+Update 3.3 — Suppliers
+
+Implemented:
+- Supplier profile management: unique code, name, contact person, phone, email, address, notes, active/inactive status.
+- Supplier search by code, name, contact, phone, and email, with status filtering.
+- Supplier account detail with invoice/payment ledger and decimal-safe totals and outstanding balance.
+- Immutable supplier ledger entries, positive amount and paired source-reference constraints, and source idempotency key.
+- Separate suppliers.view and suppliers.manage permissions. Admin receives both; Cashier and Customer receive neither by default.
+- Arabic RTL dashboard, protected list/detail APIs, and audit logging for supplier create/update/status changes.
+- Unit, integration, and Playwright coverage added.
+
+Scope boundary:
+- This update does not create purchase invoices, invoice lines, post payments, receive goods, or change warehouse balances. Update 3.4 will post purchase invoice/payment events into the supplier ledger.
+
+Validation performed in the build environment:
+- TypeScript/TSX syntax transpilation passed for all 14 modified source/test files.
+- Prisma validation, typecheck, lint, Vitest, database integration, and Playwright were not run. The repository requires Node.js >=24 <25; the available environment has Node.js 22.16.0. npm ci was blocked by engine-strict and the relaxed install attempt timed out.

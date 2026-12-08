@@ -9,6 +9,138 @@ datasource db {
   provider = "postgresql"
 }
 
+enum StockMovementType {
+  OPENING
+  RECEIPT
+  ISSUE
+  ADJUSTMENT
+  REVERSAL
+}
+
+enum StockMovementDirection {
+  IN
+  OUT
+}
+
+enum SupplierLedgerEntryType {
+  INVOICE
+  PAYMENT
+}
+
+enum PurchaseInvoiceStatus {
+  DRAFT
+  APPROVED
+  PARTIALLY_RECEIVED
+  RECEIVED
+}
+
+enum PurchasePaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+  OTHER
+}
+
+
+enum ChartAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum AccountNormalSide {
+  DEBIT
+  CREDIT
+}
+
+enum AccountSystemKey {
+  CASH
+  BANK
+  INVENTORY
+  SALES
+  SUPPLIERS
+  INVENTORY_TRANSIT
+}
+
+enum OpeningBalanceStatus {
+  DRAFT
+  FINALIZED
+}
+
+enum JournalEntryStatus {
+  DRAFT
+  POSTED
+  REVERSED
+}
+
+enum JournalEntrySourceType {
+  MANUAL
+  OPENING_BALANCE
+  PURCHASE_INVOICE
+  PURCHASE_RECEIPT
+  PURCHASE_PAYMENT
+  CASH_MOVEMENT
+  EXPENSE
+  REVERSAL
+  POS_SALE
+}
+
+enum PosSaleStatus {
+  COMPLETED
+}
+
+enum PosCashierSessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum StorefrontOrderStatus {
+  RECEIVED
+  UNDER_REVIEW
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  DELIVERY_FAILED
+}
+
+enum StorefrontPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum StorefrontReservationStatus {
+  ACTIVE
+  RELEASED
+  CONSUMED
+}
+
+enum StorefrontPaymentKind {
+  CASH_ON_DELIVERY
+  ONLINE
+}
+
+enum FinanceCashAccountType {
+  CASH
+  BANK
+}
+
+enum CashMovementDirection {
+  RECEIPT
+  PAYMENT
+}
+
+enum CashMovementSourceType {
+  MANUAL
+  PURCHASE_PAYMENT
+  EXPENSE_PAYMENT
+  POS_SALE
+}
+
 model User {
   id            String    @id
   name          String
@@ -22,6 +154,27 @@ model User {
   isActive      Boolean    @default(true)
   userRoles     UserRole[]
   auditLogs     AuditLog[]
+  finalizedOpeningBalanceSets OpeningBalanceSet[] @relation("OpeningBalanceFinalizer")
+  stockMovements StockMovement[]
+  purchaseInvoicesCreated PurchaseInvoice[] @relation("PurchaseInvoiceCreator")
+  purchaseInvoicesApproved PurchaseInvoice[] @relation("PurchaseInvoiceApprover")
+  purchasePayments PurchasePayment[] @relation("PurchasePaymentActor")
+  purchaseReceipts PurchaseReceipt[] @relation("PurchaseReceiptActor")
+  journalEntriesCreated JournalEntry[] @relation("JournalEntryCreator")
+  journalEntriesPosted JournalEntry[] @relation("JournalEntryPoster")
+  journalEntriesReversed JournalEntry[] @relation("JournalEntryReverser")
+  financeCashAccountsCreated FinanceCashAccount[] @relation("FinanceCashAccountCreator")
+  cashMovementsRecorded CashMovement[] @relation("CashMovementActor")
+  expensesRecorded Expense[] @relation("ExpenseActor")
+  posSales PosSale[] @relation("PosSaleCashier")
+  posCashierSessions PosCashierSession[] @relation("PosCashierSessionCashier")
+  closedPosCashierSessions PosCashierSession[] @relation("PosCashierSessionCloser")
+  customerProfile CustomerProfile?
+  customerAddresses CustomerAddress[]
+  customerFavorites CustomerFavorite[]
+  customerCart CustomerCart?
+  storefrontOrders StorefrontOrder[]
+  storefrontOrderStatusEvents StorefrontOrderStatusHistory[] @relation("StorefrontOrderStatusActor")
 
   @@map("user")
 }
@@ -135,6 +288,7 @@ model Category {
   parentId       String?
   parent         Category?   @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   children       Category[]  @relation("CategoryHierarchy")
+  products       Product[]
   sortOrder      Int         @default(0)
   isActive       Boolean     @default(true)
   imageData      Bytes?
@@ -146,6 +300,109 @@ model Category {
   @@index([parentId, sortOrder])
   @@index([isActive, sortOrder])
   @@map("Category")
+}
+
+
+model Product {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  description String?
+  categoryId  String
+  category    Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  basePrice   Decimal        @db.Decimal(12, 2)
+  isActive    Boolean        @default(true)
+  isPublished Boolean        @default(false)
+  images      ProductImage[]
+  variants    ProductVariant[]
+  customerFavorites CustomerFavorite[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([categoryId, isActive, isPublished])
+  @@index([isActive, isPublished, updatedAt])
+  @@map("Product")
+}
+
+
+model Attribute {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  key              String            @unique
+  values           AttributeValue[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@map("Attribute")
+}
+
+model AttributeValue {
+  id             String                 @id @default(cuid())
+  attributeId    String
+  attribute      Attribute              @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  value          String
+  sortOrder      Int                    @default(0)
+  isActive       Boolean                @default(true)
+  variantLinks   VariantAttributeValue[]
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  @@unique([attributeId, value])
+  @@unique([id, attributeId])
+  @@index([attributeId, isActive, sortOrder])
+  @@map("AttributeValue")
+}
+
+model ProductVariant {
+  id                String                  @id @default(cuid())
+  productId         String
+  product           Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku               String                  @unique
+  barcode           String?                 @unique
+  priceOverride     Decimal?                @db.Decimal(12, 2)
+  combinationKey    String
+  isActive          Boolean                 @default(true)
+  attributeValues   VariantAttributeValue[]
+  inventoryBalances InventoryBalance[]
+  stockMovements    StockMovement[]
+  purchaseItems     PurchaseInvoiceItem[]
+  purchaseReceiptItems PurchaseReceiptItem[]
+  posSaleItems        PosSaleItem[]
+  customerCartItems   CustomerCartItem[]
+  storefrontOrderItems StorefrontOrderItem[]
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  @@unique([productId, combinationKey])
+  @@index([productId, isActive, createdAt])
+  @@map("ProductVariant")
+}
+
+model VariantAttributeValue {
+  variantId        String
+  attributeId      String
+  attributeValueId String
+  variant          ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeValue   AttributeValue @relation(fields: [attributeValueId, attributeId], references: [id, attributeId], onDelete: Restrict)
+
+  @@id([variantId, attributeId])
+  @@index([attributeValueId])
+  @@map("VariantAttributeValue")
+}
+
+model ProductImage {
+  id            String   @id @default(cuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  imageData     Bytes
+  imageMimeType String
+  sizeBytes     Int
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  @@unique([productId, sortOrder])
+  @@index([productId, sortOrder, createdAt])
+  @@map("ProductImage")
 }
 
 model StoreSettings {
@@ -183,9 +440,574 @@ model Warehouse {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  inventoryBalances InventoryBalance[]
+  stockMovements    StockMovement[]
+  purchaseInvoices  PurchaseInvoice[]
+  purchaseReceipts  PurchaseReceipt[]
+  posSales           PosSale[]
 
   @@index([branchId])
   @@map("Warehouse")
+}
+
+model InventoryBalance {
+  id              String         @id @default(cuid())
+  warehouseId     String
+  warehouse       Warehouse      @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  variantId       String
+  variant         ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  onHand          Decimal        @default(0) @db.Decimal(12, 3)
+  reserved        Decimal        @default(0) @db.Decimal(12, 3)
+  minimumQuantity Decimal        @default(0) @db.Decimal(12, 3)
+  movingAverageUnitCost Decimal? @db.Decimal(14, 4)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  storefrontReservations StorefrontStockReservation[]
+
+  @@unique([warehouseId, variantId])
+  @@index([warehouseId, minimumQuantity])
+  @@index([variantId])
+  @@map("InventoryBalance")
+}
+
+
+model StockMovement {
+  id                   String                 @id @default(cuid())
+  warehouseId          String
+  warehouse            Warehouse              @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  variantId            String
+  variant              ProductVariant         @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  productName          String
+  sku                  String
+  type                 StockMovementType
+  direction            StockMovementDirection
+  quantity             Decimal                @db.Decimal(12, 3)
+  balanceBefore        Decimal                @db.Decimal(12, 3)
+  balanceAfter         Decimal                @db.Decimal(12, 3)
+  unitCost             Decimal?               @db.Decimal(14, 4)
+  totalCost            Decimal?               @db.Decimal(14, 2)
+  reason               String
+  reference            String
+  actorUserId          String?
+  actor                User?                  @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+  actorName            String
+  actorEmail           String?
+  reversalOfMovementId String?                @unique
+  reversalOf           StockMovement?         @relation("StockMovementReversal", fields: [reversalOfMovementId], references: [id], onDelete: Restrict)
+  reversal             StockMovement?         @relation("StockMovementReversal")
+  createdAt            DateTime               @default(now())
+
+  @@index([warehouseId, createdAt])
+  @@index([variantId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([type, createdAt])
+  @@map("StockMovement")
+}
+
+model Supplier {
+  id            String                @id @default(cuid())
+  code          String                @unique
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  notes         String?
+  isActive      Boolean               @default(true)
+  ledgerEntries SupplierLedgerEntry[]
+  purchaseInvoices PurchaseInvoice[]
+  purchasePayments PurchasePayment[]
+  cashMovements CashMovement[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@index([isActive, name])
+  @@index([name])
+  @@map("Supplier")
+}
+
+// Append-only account entries are the shared supplier subledger.
+// Purchasing (Update 3.4) will create INVOICE entries; payments create PAYMENT entries.
+model SupplierLedgerEntry {
+  id         String                  @id @default(cuid())
+  supplierId String
+  supplier   Supplier                @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  entryType  SupplierLedgerEntryType
+  amount     Decimal                 @db.Decimal(12, 2)
+  reference  String
+  note       String?
+  sourceType String?
+  sourceId   String?
+  purchaseInvoiceId String? @unique
+  purchaseInvoice PurchaseInvoice? @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  purchasePaymentId String? @unique
+  purchasePayment PurchasePayment? @relation(fields: [purchasePaymentId], references: [id], onDelete: Restrict)
+  occurredAt DateTime                @default(now())
+  createdAt  DateTime                @default(now())
+
+  @@unique([sourceType, sourceId])
+  @@index([supplierId, occurredAt, createdAt])
+  @@index([supplierId, entryType, occurredAt])
+  @@map("SupplierLedgerEntry")
+}
+
+model PurchaseInvoice {
+  id                    String                @id @default(cuid())
+  number                String                @unique
+  supplierInvoiceNumber String?
+  supplierId            String
+  supplier              Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouseId           String
+  warehouse             Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  status                PurchaseInvoiceStatus @default(DRAFT)
+  invoiceDate           DateTime
+  currencyCode          String?               @db.VarChar(3)
+  notes                 String?
+  subtotal              Decimal               @db.Decimal(12, 2)
+  lineDiscountTotal     Decimal               @default(0) @db.Decimal(12, 2)
+  discountAmount        Decimal               @default(0) @db.Decimal(12, 2)
+  expensesAmount        Decimal               @default(0) @db.Decimal(12, 2)
+  total                 Decimal               @db.Decimal(12, 2)
+  createdByUserId       String?
+  createdBy             User?                 @relation("PurchaseInvoiceCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  creatorName           String
+  approvedByUserId      String?
+  approvedBy            User?                 @relation("PurchaseInvoiceApprover", fields: [approvedByUserId], references: [id], onDelete: Restrict)
+  approverName          String?
+  approvedAt            DateTime?
+  items                 PurchaseInvoiceItem[]
+  receipts              PurchaseReceipt[]
+  payments              PurchasePayment[]
+  cashMovements         CashMovement[]
+  supplierLedgerEntry   SupplierLedgerEntry?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@unique([supplierId, supplierInvoiceNumber])
+  @@index([supplierId, invoiceDate])
+  @@index([status, invoiceDate])
+  @@index([warehouseId, invoiceDate])
+  @@map("PurchaseInvoice")
+}
+
+model PurchaseInvoiceItem {
+  id                 String                  @id @default(cuid())
+  purchaseInvoiceId  String
+  purchaseInvoice    PurchaseInvoice         @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  variantId          String
+  variant            ProductVariant          @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  productName        String
+  sku                String
+  quantity           Decimal                 @db.Decimal(12, 3)
+  unitCost           Decimal                 @db.Decimal(12, 2)
+  discountAmount     Decimal                 @default(0) @db.Decimal(12, 2)
+  subtotal           Decimal                 @db.Decimal(12, 2)
+  total              Decimal                 @db.Decimal(12, 2)
+  landedUnitCost     Decimal?                @db.Decimal(14, 4)
+  receiptItems       PurchaseReceiptItem[]
+  createdAt          DateTime                @default(now())
+
+  @@index([purchaseInvoiceId])
+  @@index([variantId])
+  @@map("PurchaseInvoiceItem")
+}
+
+model PurchaseReceipt {
+  id              String                  @id @default(cuid())
+  number          String                  @unique
+  purchaseInvoiceId String
+  purchaseInvoice PurchaseInvoice         @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  warehouseId     String
+  warehouse       Warehouse               @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  notes           String?
+  receivedAt      DateTime                @default(now())
+  actorUserId     String?
+  actor           User?                   @relation("PurchaseReceiptActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  actorName       String
+  actorEmail      String?
+  items           PurchaseReceiptItem[]
+  createdAt       DateTime                @default(now())
+
+  @@index([purchaseInvoiceId, receivedAt])
+  @@index([warehouseId, receivedAt])
+  @@map("PurchaseReceipt")
+}
+
+model PurchaseReceiptItem {
+  id                    String              @id @default(cuid())
+  receiptId             String
+  receipt               PurchaseReceipt     @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  purchaseInvoiceItemId String
+  purchaseInvoiceItem   PurchaseInvoiceItem @relation(fields: [purchaseInvoiceItemId], references: [id], onDelete: Restrict)
+  variantId             String
+  variant               ProductVariant      @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  productName           String
+  sku                   String
+  quantity              Decimal             @db.Decimal(12, 3)
+  unitCostAtReceipt     Decimal?            @db.Decimal(14, 4)
+  createdAt             DateTime            @default(now())
+
+  @@unique([receiptId, purchaseInvoiceItemId])
+  @@index([purchaseInvoiceItemId, createdAt])
+  @@index([variantId, createdAt])
+  @@map("PurchaseReceiptItem")
+}
+
+model PurchasePayment {
+  id               String               @id @default(cuid())
+  purchaseInvoiceId String
+  purchaseInvoice PurchaseInvoice      @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  supplierId       String
+  supplier         Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  amount           Decimal              @db.Decimal(12, 2)
+  method           String               @db.VarChar(32)
+  reference        String?
+  notes            String?
+  paidAt           DateTime             @default(now())
+  actorUserId      String?
+  actor            User?                @relation("PurchasePaymentActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  actorName        String
+  actorEmail       String?
+  supplierLedgerEntry SupplierLedgerEntry?
+  cashMovement     CashMovement?
+  createdAt        DateTime             @default(now())
+
+  @@index([purchaseInvoiceId, paidAt])
+  @@index([supplierId, paidAt])
+  @@map("PurchasePayment")
+}
+
+
+model FinanceCashAccount {
+  id                 String                 @id @default(cuid())
+  code               String                 @unique @db.VarChar(20)
+  name               String                 @db.VarChar(120)
+  type               FinanceCashAccountType
+  chartAccountId     String                 @unique
+  chartAccount       ChartAccount           @relation(fields: [chartAccountId], references: [id], onDelete: Restrict)
+  bankName           String?                @db.VarChar(120)
+  accountHolder      String?                @db.VarChar(120)
+  accountReference   String?                @db.VarChar(40)
+  isDefault          Boolean                @default(false)
+  isActive           Boolean                @default(true)
+  createdByUserId    String?
+  createdBy          User?                  @relation("FinanceCashAccountCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  movements          CashMovement[]
+  expenses           Expense[]
+  posCashierSessions PosCashierSession[]
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  @@index([type, isActive, name])
+  @@map("FinanceCashAccount")
+}
+
+model FinancePaymentMethod {
+  id                String                @id @default(cuid())
+  code              String                @unique @db.VarChar(32)
+  name              String                @db.VarChar(80)
+  requiresReference Boolean               @default(false)
+  isActive          Boolean               @default(true)
+  movements         CashMovement[]
+  expenses          Expense[]
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([isActive, code])
+  @@map("FinancePaymentMethod")
+}
+
+model CashMovement {
+  id                    String                  @id @default(cuid())
+  number                String                  @unique @db.VarChar(30)
+  direction             CashMovementDirection
+  sourceType            CashMovementSourceType  @default(MANUAL)
+  sourceId              String?                 @unique @db.VarChar(128)
+  financeCashAccountId  String
+  financeCashAccount    FinanceCashAccount      @relation(fields: [financeCashAccountId], references: [id], onDelete: Restrict)
+  paymentMethodId       String
+  paymentMethod         FinancePaymentMethod    @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
+  counterAccountId      String?
+  counterAccount        ChartAccount?           @relation("CashMovementCounterAccount", fields: [counterAccountId], references: [id], onDelete: Restrict)
+  purchasePaymentId    String?                 @unique
+  purchasePayment      PurchasePayment?        @relation(fields: [purchasePaymentId], references: [id], onDelete: Restrict)
+  expenseId            String?                 @unique
+  expense              Expense?                @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  purchaseInvoiceId    String?
+  purchaseInvoice      PurchaseInvoice?        @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  supplierId           String?
+  supplier             Supplier?               @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  journalEntryId       String                  @unique
+  journalEntry         JournalEntry            @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  amount               Decimal                 @db.Decimal(12, 2)
+  currencyCode         String                  @db.VarChar(3)
+  reference            String?                 @db.VarChar(120)
+  notes                String?                 @db.VarChar(500)
+  occurredAt           DateTime
+  actorUserId          String?
+  actor                User?                   @relation("CashMovementActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  actorName            String                  @db.VarChar(120)
+  actorEmail           String?
+  posSaleId            String?                 @unique
+  posSale              PosSale?                @relation(fields: [posSaleId], references: [id], onDelete: Restrict)
+  createdAt            DateTime                @default(now())
+
+  @@index([direction, occurredAt])
+  @@index([financeCashAccountId, occurredAt])
+  @@index([purchaseInvoiceId, occurredAt])
+  @@index([supplierId, occurredAt])
+  @@index([sourceType, sourceId])
+  @@map("CashMovement")
+}
+
+model PosCashierSession {
+  id                  String                   @id @default(cuid())
+  number              String                   @unique @db.VarChar(30)
+  cashierUserId       String
+  cashier             User                     @relation("PosCashierSessionCashier", fields: [cashierUserId], references: [id], onDelete: Restrict)
+  closedByUserId      String?
+  closedBy            User?                    @relation("PosCashierSessionCloser", fields: [closedByUserId], references: [id], onDelete: Restrict)
+  cashAccountId       String
+  cashAccount         FinanceCashAccount       @relation(fields: [cashAccountId], references: [id], onDelete: Restrict)
+  status              PosCashierSessionStatus  @default(OPEN)
+  openingFloat        Decimal                  @db.Decimal(12, 2)
+  expectedCash        Decimal?                 @db.Decimal(16, 2)
+  countedCash         Decimal?                 @db.Decimal(16, 2)
+  cashDifference      Decimal?                 @db.Decimal(16, 2)
+  openingNotes        String?                  @db.VarChar(500)
+  closingNotes        String?                  @db.VarChar(500)
+  openedAt            DateTime                 @default(now())
+  closedAt            DateTime?
+  sales               PosSale[]
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+
+  @@index([cashierUserId, status, openedAt])
+  @@index([cashAccountId, status, openedAt])
+  @@map("PosCashierSession")
+}
+
+model PosSale {
+  id              String        @id
+  number          String        @unique @db.VarChar(30)
+  idempotencyKey  String        @unique @db.VarChar(64)
+  status          PosSaleStatus @default(COMPLETED)
+  warehouseId     String
+  warehouse       Warehouse     @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  cashierUserId   String?
+  cashier         User?         @relation("PosSaleCashier", fields: [cashierUserId], references: [id], onDelete: Restrict)
+  cashierSessionId String?
+  cashierSession  PosCashierSession? @relation(fields: [cashierSessionId], references: [id], onDelete: Restrict)
+  cashierName     String        @db.VarChar(120)
+  currencyCode    String        @db.VarChar(3)
+  subtotal        Decimal       @db.Decimal(12, 2)
+  discountTotal   Decimal       @default(0) @db.Decimal(12, 2)
+  total           Decimal       @db.Decimal(12, 2)
+  totalCost       Decimal       @default(0) @db.Decimal(16, 2)
+  soldAt          DateTime      @default(now())
+  items           PosSaleItem[]
+  cashMovement    CashMovement?
+  createdAt       DateTime      @default(now())
+
+  @@index([soldAt, createdAt])
+  @@index([cashierUserId, soldAt])
+  @@index([cashierSessionId, soldAt])
+  @@index([warehouseId, soldAt])
+  @@map("PosSale")
+}
+
+model PosSaleItem {
+  id              String         @id @default(cuid())
+  saleId          String
+  sale            PosSale        @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  variantId       String
+  variant         ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  productName     String         @db.VarChar(180)
+  sku             String         @db.VarChar(80)
+  quantity        Decimal        @db.Decimal(12, 3)
+  unitPrice       Decimal        @db.Decimal(12, 2)
+  discountPercent Decimal        @db.Decimal(5, 2)
+  subtotal        Decimal        @db.Decimal(12, 2)
+  discountAmount  Decimal        @default(0) @db.Decimal(12, 2)
+  total           Decimal        @db.Decimal(12, 2)
+  unitCost        Decimal        @db.Decimal(14, 4)
+  totalCost       Decimal        @db.Decimal(14, 2)
+  createdAt       DateTime       @default(now())
+
+  @@index([saleId, createdAt])
+  @@index([variantId, createdAt])
+  @@map("PosSaleItem")
+}
+
+model ExpenseCategory {
+  id             String       @id @default(cuid())
+  code           String       @unique @db.VarChar(24)
+  name           String       @db.VarChar(120)
+  chartAccountId String       @unique
+  chartAccount   ChartAccount @relation(fields: [chartAccountId], references: [id], onDelete: Restrict)
+  isActive       Boolean      @default(true)
+  expenses       Expense[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([isActive, name])
+  @@map("ExpenseCategory")
+}
+
+model Expense {
+  id                    String             @id @default(cuid())
+  number                String             @unique @db.VarChar(30)
+  categoryId            String
+  category              ExpenseCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryCodeSnapshot String             @db.VarChar(24)
+  categoryNameSnapshot String             @db.VarChar(120)
+  financeCashAccountId  String
+  financeCashAccount    FinanceCashAccount @relation(fields: [financeCashAccountId], references: [id], onDelete: Restrict)
+  paymentMethodId       String
+  paymentMethod         FinancePaymentMethod @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
+  amount                Decimal            @db.Decimal(12, 2)
+  currencyCode          String             @db.VarChar(3)
+  reference             String?            @db.VarChar(120)
+  notes                 String?            @db.VarChar(500)
+  occurredAt            DateTime
+  attachmentData        Bytes?
+  attachmentMimeType    String?            @db.VarChar(80)
+  attachmentFileName    String?            @db.VarChar(180)
+  attachmentSizeBytes   Int?
+  actorUserId           String?
+  actor                 User?              @relation("ExpenseActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  actorName             String             @db.VarChar(120)
+  actorEmail            String?
+  cashMovement          CashMovement?
+  createdAt             DateTime           @default(now())
+
+  @@index([categoryId, occurredAt])
+  @@index([financeCashAccountId, occurredAt])
+  @@index([occurredAt, createdAt])
+  @@map("Expense")
+}
+
+model ChartAccount {
+  id             String                 @id @default(cuid())
+  code           String                 @unique @db.VarChar(12)
+  name           String                 @db.VarChar(120)
+  type           ChartAccountType
+  normalSide     AccountNormalSide
+  parentId       String?
+  parent         ChartAccount?          @relation("ChartAccountHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children       ChartAccount[]          @relation("ChartAccountHierarchy")
+  isGroup        Boolean                @default(false)
+  isSystem       Boolean                @default(false)
+  isActive       Boolean                @default(true)
+  description    String?                @db.VarChar(500)
+  systemMapping  AccountSystemMapping?
+  financeCashAccount FinanceCashAccount?
+  expenseCategory    ExpenseCategory?
+  cashMovementsAsCounterAccount CashMovement[] @relation("CashMovementCounterAccount")
+  openingBalanceLines OpeningBalanceLine[]
+  journalEntryLines JournalEntryLine[]
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  @@index([type, isActive, code])
+  @@index([parentId, code])
+  @@map("ChartAccount")
+}
+
+model AccountSystemMapping {
+  key            AccountSystemKey @id
+  chartAccountId String           @unique
+  chartAccount   ChartAccount     @relation(fields: [chartAccountId], references: [id], onDelete: Restrict)
+  createdAt      DateTime         @default(now())
+
+  @@map("AccountSystemMapping")
+}
+
+model OpeningBalanceSet {
+  id                 String               @id @default("initial")
+  effectiveDate      DateTime             @default(now())
+  currencyCode       String?              @db.VarChar(3)
+  status             OpeningBalanceStatus @default(DRAFT)
+  totalDebit         Decimal              @default(0) @db.Decimal(16, 2)
+  totalCredit        Decimal              @default(0) @db.Decimal(16, 2)
+  finalizedAt        DateTime?
+  finalizedByUserId  String?
+  finalizedBy        User?                @relation("OpeningBalanceFinalizer", fields: [finalizedByUserId], references: [id], onDelete: Restrict)
+  lines              OpeningBalanceLine[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@map("OpeningBalanceSet")
+}
+
+model OpeningBalanceLine {
+  id                   String           @id @default(cuid())
+  openingBalanceSetId  String
+  openingBalanceSet    OpeningBalanceSet @relation(fields: [openingBalanceSetId], references: [id], onDelete: Restrict)
+  chartAccountId       String
+  chartAccount         ChartAccount     @relation(fields: [chartAccountId], references: [id], onDelete: Restrict)
+  debit                Decimal          @default(0) @db.Decimal(16, 2)
+  credit               Decimal          @default(0) @db.Decimal(16, 2)
+  note                 String?          @db.VarChar(500)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@unique([openingBalanceSetId, chartAccountId])
+  @@index([chartAccountId])
+  @@map("OpeningBalanceLine")
+}
+
+model JournalEntry {
+  id                String                  @id @default(cuid())
+  number            String                  @unique @db.VarChar(30)
+  entryDate         DateTime
+  description       String                  @db.VarChar(500)
+  reference         String?                 @db.VarChar(120)
+  status            JournalEntryStatus      @default(DRAFT)
+  sourceType        JournalEntrySourceType  @default(MANUAL)
+  sourceId          String?                 @db.VarChar(128)
+  currencyCode      String                  @db.VarChar(3)
+  totalDebit        Decimal                 @default(0) @db.Decimal(16, 2)
+  totalCredit       Decimal                 @default(0) @db.Decimal(16, 2)
+  createdByUserId   String?
+  createdBy         User?                   @relation("JournalEntryCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  postedByUserId    String?
+  postedBy          User?                   @relation("JournalEntryPoster", fields: [postedByUserId], references: [id], onDelete: Restrict)
+  postedAt          DateTime?
+  reversedByUserId  String?
+  reversedBy        User?                   @relation("JournalEntryReverser", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+  reversedAt        DateTime?
+  reversalOfId      String?                 @unique
+  reversalOf        JournalEntry?           @relation("JournalEntryReversal", fields: [reversalOfId], references: [id], onDelete: Restrict)
+  reversalEntry     JournalEntry?           @relation("JournalEntryReversal")
+  lines             JournalEntryLine[]
+  cashMovement      CashMovement?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  @@unique([sourceType, sourceId])
+  @@index([entryDate, createdAt])
+  @@index([status, entryDate])
+  @@map("JournalEntry")
+}
+
+model JournalEntryLine {
+  id                  String       @id @default(cuid())
+  journalEntryId      String
+  journalEntry        JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  chartAccountId      String
+  chartAccount        ChartAccount @relation(fields: [chartAccountId], references: [id], onDelete: Restrict)
+  lineOrder           Int
+  accountCodeSnapshot String       @db.VarChar(12)
+  accountNameSnapshot String       @db.VarChar(120)
+  debit               Decimal      @default(0) @db.Decimal(16, 2)
+  credit              Decimal      @default(0) @db.Decimal(16, 2)
+  description         String?      @db.VarChar(300)
+  createdAt           DateTime     @default(now())
+
+  @@unique([journalEntryId, lineOrder])
+  @@index([chartAccountId, createdAt])
+  @@map("JournalEntryLine")
 }
 
 model AuditLog {
@@ -207,4 +1029,212 @@ model AuditLog {
   @@index([entityType, entityId, createdAt])
   @@index([action, createdAt])
   @@map("AuditLog")
+}
+
+
+model StorefrontShippingOption {
+  id                  String            @id @default(cuid())
+  name                String            @db.VarChar(100)
+  description         String?           @db.VarChar(240)
+  fee                 Decimal           @db.Decimal(12, 2)
+  coveredGovernorates String[]           @default([])
+  isActive            Boolean           @default(true)
+  sortOrder           Int               @default(0)
+  orders              StorefrontOrder[]
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@index([isActive, sortOrder, name])
+  @@map("StorefrontShippingOption")
+}
+
+model StorefrontPaymentOption {
+  id          String                  @id @default(cuid())
+  code        String                  @unique @db.VarChar(40)
+  name        String                  @db.VarChar(80)
+  description String?                 @db.VarChar(240)
+  kind        StorefrontPaymentKind
+  isActive    Boolean                 @default(true)
+  sortOrder   Int                     @default(0)
+  orders      StorefrontOrder[]
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@map("StorefrontPaymentOption")
+}
+
+model StorefrontOrder {
+  id                       String                   @id @default(cuid())
+  number                   String                   @unique @db.VarChar(32)
+  idempotencyKey           String                   @unique @db.VarChar(64)
+  requestFingerprint       String                   @db.VarChar(64)
+  confirmationToken        String                   @unique @db.VarChar(64)
+  userId                   String?
+  user                     User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status                   StorefrontOrderStatus    @default(RECEIVED)
+  paymentStatus            StorefrontPaymentStatus  @default(PENDING)
+  customerName             String                   @db.VarChar(100)
+  phone                    String                   @db.VarChar(24)
+  email                    String?                  @db.VarChar(254)
+  governorate              String                   @db.VarChar(60)
+  city                     String                   @db.VarChar(80)
+  district                 String?                  @db.VarChar(80)
+  streetAddress            String                   @db.VarChar(200)
+  buildingNumber           String?                  @db.VarChar(30)
+  floor                    String?                  @db.VarChar(30)
+  apartment                String?                  @db.VarChar(30)
+  landmark                 String?                  @db.VarChar(160)
+  deliveryNotes            String?                  @db.VarChar(500)
+  shippingOptionId         String?
+  shippingOption           StorefrontShippingOption? @relation(fields: [shippingOptionId], references: [id], onDelete: SetNull)
+  shippingOptionName       String                   @db.VarChar(100)
+  shippingFee              Decimal                  @db.Decimal(12, 2)
+  paymentOptionId          String?
+  paymentOption            StorefrontPaymentOption? @relation(fields: [paymentOptionId], references: [id], onDelete: SetNull)
+  paymentOptionCode        String                   @db.VarChar(40)
+  paymentOptionName        String                   @db.VarChar(80)
+  currencyCode             String                   @db.VarChar(3)
+  subtotal                 Decimal                  @db.Decimal(12, 2)
+  discountTotal            Decimal                  @default(0) @db.Decimal(12, 2)
+  total                    Decimal                  @db.Decimal(12, 2)
+  items                    StorefrontOrderItem[]
+  statusHistory            StorefrontOrderStatusHistory[]
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([phone, createdAt])
+  @@index([createdAt])
+  @@map("StorefrontOrder")
+}
+
+model StorefrontOrderStatusHistory {
+  id          String                @id @default(cuid())
+  orderId     String
+  order       StorefrontOrder       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus  StorefrontOrderStatus?
+  toStatus    StorefrontOrderStatus
+  publicNote  String?               @db.VarChar(500)
+  actorUserId String?
+  actor       User?                 @relation("StorefrontOrderStatusActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorName   String                @db.VarChar(100)
+  actorEmail  String?               @db.VarChar(254)
+  createdAt   DateTime              @default(now())
+
+  @@index([orderId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("StorefrontOrderStatusHistory")
+}
+
+model StorefrontOrderItem {
+  id              String                       @id @default(cuid())
+  orderId         String
+  order           StorefrontOrder              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId       String?
+  variant         ProductVariant?              @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productName     String                       @db.VarChar(180)
+  productSlug     String                       @db.VarChar(180)
+  sku             String                       @db.VarChar(80)
+  attributes      Json
+  quantity        Int
+  unitPrice       Decimal                      @db.Decimal(12, 2)
+  discountAmount  Decimal                      @default(0) @db.Decimal(12, 2)
+  total           Decimal                      @db.Decimal(12, 2)
+  reservations    StorefrontStockReservation[]
+  createdAt       DateTime                     @default(now())
+
+  @@index([orderId, createdAt])
+  @@index([variantId])
+  @@map("StorefrontOrderItem")
+}
+
+model StorefrontStockReservation {
+  id                 String                      @id @default(cuid())
+  orderItemId        String
+  orderItem          StorefrontOrderItem          @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  inventoryBalanceId String
+  inventoryBalance   InventoryBalance            @relation(fields: [inventoryBalanceId], references: [id], onDelete: Restrict)
+  quantity           Decimal                     @db.Decimal(12, 3)
+  status             StorefrontReservationStatus @default(ACTIVE)
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+
+  @@index([orderItemId, status])
+  @@index([inventoryBalanceId, status])
+  @@map("StorefrontStockReservation")
+}
+
+model CustomerProfile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("CustomerProfile")
+}
+
+model CustomerAddress {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label           String
+  recipientName   String
+  phone           String
+  governorate     String
+  city            String
+  district         String?
+  streetAddress   String
+  buildingNumber  String?
+  floor           String?
+  apartment       String?
+  landmark        String?
+  deliveryNotes   String?
+  isDefault       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, isDefault, createdAt])
+  @@map("CustomerAddress")
+}
+
+model CustomerFavorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@map("CustomerFavorite")
+}
+
+model CustomerCart {
+  id        String             @id @default(cuid())
+  userId    String             @unique
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CustomerCartItem[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@map("CustomerCart")
+}
+
+model CustomerCartItem {
+  id        String         @id @default(cuid())
+  cartId    String
+  cart      CustomerCart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([cartId, variantId])
+  @@index([variantId])
+  @@map("CustomerCartItem")
 }

@@ -1,0 +1,9 @@
+Nasq Update 5.4 — Fix 02
+
+Changed:
+- src/components/pos/pos-workspace.tsx
+
+Purpose:
+- Resolve remaining react-hooks/set-state-in-effect lint error from the initial POS session load.
+
+No schema, migration, API, or test changes.

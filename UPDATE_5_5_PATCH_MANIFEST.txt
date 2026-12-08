@@ -1,0 +1,24 @@
+Update: 5.5 — POS Sales History
+
+Added:
+- src/modules/pos/pos-sales-history-validation.ts
+- src/modules/pos/pos-sales-history.ts
+- src/app/api/pos/sales/route.ts
+- src/app/api/pos/sales/[saleId]/route.ts
+- src/app/dashboard/pos/sales/page.tsx
+- src/components/pos/pos-sales-history.tsx
+- tests/unit/pos-sales-history-validation.test.ts
+- tests/integration/pos-sales-history.test.ts
+- docs/pos-sales-history.md
+- UPDATE_5_5_APPLY.md
+- UPDATE_5_5_PATCH_MANIFEST.txt
+
+Updated:
+- src/modules/users/navigation.ts
+- src/components/layout/dashboard-shell.tsx
+- tests/unit/dashboard-navigation.test.ts
+- tests/unit/users-permissions-policy.test.ts
+- tests/integration/users-permissions.test.ts
+- tests/e2e/pos-interface.spec.ts
+
+No schema change and no migration.

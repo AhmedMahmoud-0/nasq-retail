@@ -1,0 +1,37 @@
+Update 4.3 – Payments & Cash patch manifest
+
+Changed files only:
+docs/accounting-cash-management.md
+prisma/migrations/20261203130000_finance_cash_management/migration.sql
+prisma/schema.prisma
+src/app/api/admin/finance/cash-accounts/[accountId]/route.ts
+src/app/api/admin/finance/cash-accounts/route.ts
+src/app/api/admin/finance/cash-movements/route.ts
+src/app/api/admin/finance/payment-methods/[methodId]/route.ts
+src/app/api/admin/finance/payment-methods/route.ts
+src/app/dashboard/finance/cash-accounts/page.tsx
+src/app/dashboard/finance/cash-movements/page.tsx
+src/app/dashboard/purchasing/page.tsx
+src/components/finance/cash-accounts-management.tsx
+src/components/finance/cash-movements-management.tsx
+src/components/finance/journal-entries-management.tsx
+src/components/purchasing/purchasing-management.tsx
+src/modules/accounting/cash-management-validation.ts
+src/modules/accounting/cash-management.ts
+src/modules/accounting/chart-of-accounts.ts
+src/modules/accounting/journal-entries.ts
+src/modules/purchasing/purchasing.ts
+src/modules/purchasing/validation.ts
+src/modules/users/navigation.ts
+tests/e2e/cash-movements.spec.ts
+tests/e2e/dashboard-layout.spec.ts
+tests/e2e/purchasing.spec.ts
+tests/integration/cash-management.test.ts
+tests/integration/chart-of-accounts.test.ts
+tests/integration/journal-entries.test.ts
+tests/integration/purchasing.test.ts
+tests/unit/cash-management-validation.test.ts
+tests/unit/dashboard-navigation.test.ts
+tests/unit/purchasing-validation.test.ts
+UPDATE_4_3_APPLY.md
+UPDATE_4_3_PATCH_MANIFEST.txt

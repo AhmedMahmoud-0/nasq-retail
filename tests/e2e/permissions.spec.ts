@@ -46,11 +46,12 @@ test("admin can view users and the role permission matrix", async ({ page }) => 
 test("customer cannot enter the administration dashboard", async ({ page }) => {
   const user = await createRoleCredentialUser("customer");
   try {
-    // Successful sign-in already sends the browser to /dashboard. The dashboard
-    // layout then redirects customer accounts to /forbidden. Do not start a second
-    // page.goto while that client-side navigation is still in progress; doing so
-    // aborts the in-flight navigation and makes Playwright report ERR_ABORTED.
+    // Customer accounts correctly land on /account after sign-in. Wait for that
+    // navigation to finish, then explicitly request the protected admin dashboard.
     await signIn(page, user);
+    await expect(page).toHaveURL(/\/account$/, { timeout: 10_000 });
+
+    await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/forbidden$/, { timeout: 10_000 });
     await expect(page.getByRole("heading", { name: "ليست لديك صلاحية للوصول إلى هذه الصفحة" })).toBeVisible();
   } finally {

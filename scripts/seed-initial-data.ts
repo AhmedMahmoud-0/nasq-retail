@@ -22,7 +22,7 @@ async function main() {
     prisma.permission.count(),
   ]);
 
-  if (!adminRole || requiredRoles !== 3 || permissionCount < 27) {
+  if (!adminRole || requiredRoles !== 3 || permissionCount < 29) {
     throw new Error("The role/permission migration is incomplete. Run npm run db:migrate before seeding.");
   }
 

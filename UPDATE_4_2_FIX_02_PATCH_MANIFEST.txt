@@ -1,0 +1,5 @@
+NASQ UPDATE 4.2 — FIX 02
+Files in this package (project-root relative):
+- tests/integration/purchasing.test.ts
+- UPDATE_4_2_FIX_02_APPLY.md
+- UPDATE_4_2_FIX_02_PATCH_MANIFEST.txt

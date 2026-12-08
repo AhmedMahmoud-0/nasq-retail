@@ -3,7 +3,11 @@ import { randomUUID } from "node:crypto";
 import { createRoleCredentialUser, deleteRoleCredentialUser } from "../helpers/role-fixtures";
 import { testPrisma } from "../helpers/auth.test-config";
 
-async function signIn(page: Page, user: { email: string; password: string }) {
+async function signIn(
+  page: Page,
+  user: { email: string; password: string },
+  expectedDestination: "/dashboard" | "/dashboard/pos" = "/dashboard",
+) {
   await page.goto("/login");
   await page.getByLabel("البريد الإلكتروني").fill(user.email);
   await page.getByLabel("كلمة المرور").fill(user.password);
@@ -13,7 +17,7 @@ async function signIn(page: Page, user: { email: string; password: string }) {
   });
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   expect((await responsePromise).ok()).toBe(true);
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(new RegExp(`${expectedDestination.replaceAll("/", "\\/")}$`));
 }
 
 async function cleanCategories(ids: string[]) {
@@ -97,7 +101,7 @@ test("Admin can manage root and child categories, upload an image, and control o
 test("Cashier cannot open category administration or its API", async ({ page }) => {
   const user = await createRoleCredentialUser("cashier");
   try {
-    await signIn(page, user);
+    await signIn(page, user, "/dashboard/pos");
     await expect(page.getByRole("link", { name: "التصنيفات" })).toHaveCount(0);
     await page.goto("/dashboard/categories");
     await expect(page).toHaveURL(/\/forbidden$/);

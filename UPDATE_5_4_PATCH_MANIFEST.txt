@@ -1,0 +1,22 @@
+Update 5.4 — POS Cashier Sessions
+
+Modified:
+- prisma/schema.prisma
+- src/modules/pos/pos-sales.ts
+- src/components/pos/pos-workspace.tsx
+- tests/integration/pos-checkout.test.ts
+- tests/e2e/pos-interface.spec.ts
+
+Added:
+- prisma/migrations/20261207190000_add_pos_cashier_sessions/migration.sql
+- src/modules/pos/pos-session-validation.ts
+- src/modules/pos/pos-sessions.ts
+- src/app/api/pos/session/route.ts
+- src/app/api/pos/session/open/route.ts
+- src/app/api/pos/session/close/route.ts
+- tests/unit/pos-session-validation.test.ts
+- docs/pos-cashier-sessions.md
+- UPDATE_5_4_APPLY.md
+- UPDATE_5_4_PATCH_MANIFEST.txt
+
+No package dependency or permission seed changes.

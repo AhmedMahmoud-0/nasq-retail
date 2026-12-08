@@ -1,0 +1,12 @@
+NASQ — UPDATE 4.5 FIX 02
+
+REPLACE  src/modules/accounting/financial-reports.ts
+REPLACE  tests/integration/financial-reports.test.ts
+
+Purpose:
+- Allow report services to run against a caller-provided Prisma transaction client.
+- Run the general-ledger / trial-balance / P&L / supplier-balance integration fixture in one transaction.
+- Roll back all test fixtures, including append-only supplier-ledger rows, without deleting or bypassing database guards.
+- Use an isolated per-run report date so previously persisted test fixtures cannot duplicate P&L totals.
+
+DATABASE: No schema changes. No migration. No data cleanup or destructive SQL.

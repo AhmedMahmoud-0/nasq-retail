@@ -22,12 +22,11 @@ export default async function DashboardPage() {
         <div className="grid gap-0 lg:grid-cols-[1fr_280px]">
           <div className="space-y-4 p-5 sm:p-7">
             <span className="inline-flex items-center rounded-full bg-[#2f6b4f]/10 px-3 py-1 text-xs font-semibold text-[#2f6b4f]">
-              البنية الأساسية جاهزة
+              المخزون قيد التجهيز
             </span>
             <h2 className="text-xl font-bold text-[#292724] sm:text-2xl">مرحبًا بك في مساحة إدارة نَسَق</h2>
             <p className="max-w-2xl text-sm leading-8 text-[#75695d]">
-              تم تجهيز الدخول والجلسات وإدارة المستخدمين والصلاحيات، وأصبحت لوحة الإدارة تحتوي على تنقل موحد ومتجاوب.
-              ستظهر وحدات المنتجات والمخزون والمشتريات ونقطة البيع والمتجر تدريجيًا عند تنفيذ مراحلها.
+              تم تجهيز الأساس التقني والمستخدمين والصلاحيات والكتالوج والمنتجات والمتغيرات. يجري الآن تأسيس قراءة أرصدة المخزون وربط الكميات المتاحة بالمخزن الرئيسي قبل تنفيذ سجل حركات المخزون.
             </p>
           </div>
           <div className="flex flex-col justify-center gap-3 border-t border-[#e8e1d8] bg-[#f6f3ee] p-5 sm:p-7 lg:border-r lg:border-t-0">
@@ -54,9 +53,9 @@ export default async function DashboardPage() {
         </article>
         <article className="rounded-xl border border-[#e8e1d8] bg-white p-5">
           <p className="text-xs font-semibold text-[#8a7969]">المرحلة الحالية</p>
-          <h2 className="mt-2 text-base font-bold text-[#292724]">تأسيس النظام</h2>
+          <h2 className="mt-2 text-base font-bold text-[#292724]">المخزون والمشتريات</h2>
           <p className="mt-2 text-sm leading-7 text-[#75695d]">
-            يجري بناء الوحدات على مراحل مترابطة مع الحفاظ على قاعدة البيانات والمخزون والصلاحيات المشتركة.
+            يتضمن التحديث الحالي عرض On-hand وReserved وAvailable لكل Variant، وتحديد الحد الأدنى للمخزون والتنبيه عند انخفاض الرصيد.
           </p>
         </article>
       </section>

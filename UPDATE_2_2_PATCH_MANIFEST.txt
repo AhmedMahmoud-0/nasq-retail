@@ -1,0 +1,30 @@
+NASQ — Phase 2 / Update 2.2 Product Management
+Generated: 2026-12-02 14:15
+Patch-only archive; apply over the project after Update 2.1 and Fix 05.
+
+Files included:
+- README.md
+- UPDATE_2_2_APPLY.md
+- docs/catalog-products.md
+- prisma/migrations/20261202150000_add_products/migration.sql
+- prisma/schema.prisma
+- src/app/api/admin/products/[productId]/images/[imageId]/route.ts
+- src/app/api/admin/products/[productId]/images/route.ts
+- src/app/api/admin/products/[productId]/route.ts
+- src/app/api/admin/products/route.ts
+- src/app/api/catalog/products/[productId]/images/[imageId]/route.ts
+- src/app/dashboard/page.tsx
+- src/app/dashboard/products/page.tsx
+- src/components/catalog/products-management.tsx
+- src/components/layout/dashboard-shell.tsx
+- src/modules/catalog/product-image-validation.ts
+- src/modules/catalog/product-management.ts
+- src/modules/catalog/product-types.ts
+- src/modules/catalog/product-validation.ts
+- src/modules/users/navigation.ts
+- tests/e2e/dashboard-layout.spec.ts
+- tests/e2e/products.spec.ts
+- tests/integration/products.test.ts
+- tests/unit/dashboard-navigation.test.ts
+- tests/unit/product-image-validation.test.ts
+- tests/unit/product-validation.test.ts

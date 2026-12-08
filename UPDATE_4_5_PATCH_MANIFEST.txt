@@ -1,0 +1,16 @@
+UPDATE 4.5 — FILE MANIFEST
+
+ADD  src/modules/accounting/financial-reports-validation.ts
+ADD  src/modules/accounting/financial-report-calculations.ts
+ADD  src/modules/accounting/financial-reports.ts
+ADD  src/app/api/admin/finance/reports/route.ts
+ADD  tests/unit/financial-reports-validation.test.ts
+ADD  tests/unit/financial-report-calculations.test.ts
+ADD  tests/integration/financial-reports.test.ts
+ADD  tests/integration/financial-reports-cash-inventory.test.ts
+ADD  docs/financial-reports.md
+ADD  UPDATE_4_5_APPLY.md
+ADD  UPDATE_4_5_PATCH_MANIFEST.txt
+
+DATABASE: No Prisma schema changes. No migration included.
+UI: No report screen included; wait for the approved UI/UX reference.

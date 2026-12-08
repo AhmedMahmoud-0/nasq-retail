@@ -1,0 +1,21 @@
+Nasq Update 3.4 - Purchasing
+Patch contains 18 files.
+
+prisma/schema.prisma
+prisma/migrations/20261202235000_create_purchasing/migration.sql
+src/modules/purchasing/validation.ts
+src/modules/purchasing/purchasing.ts
+src/app/api/admin/purchasing/route.ts
+src/app/api/admin/purchasing/catalog/route.ts
+src/app/api/admin/purchasing/[invoiceId]/route.ts
+src/app/api/admin/purchasing/[invoiceId]/approve/route.ts
+src/app/api/admin/purchasing/[invoiceId]/payments/route.ts
+src/app/api/admin/purchasing/[invoiceId]/receipts/route.ts
+src/components/purchasing/purchasing-management.tsx
+src/app/dashboard/purchasing/page.tsx
+src/modules/users/navigation.ts
+src/components/layout/dashboard-shell.tsx
+tests/unit/purchasing-validation.test.ts
+tests/integration/purchasing.test.ts
+tests/e2e/purchasing.spec.ts
+docs/UPDATE_3_4_APPLY.md

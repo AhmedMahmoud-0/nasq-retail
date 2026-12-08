@@ -1,0 +1,13 @@
+Nasq — Update 5.2 POS Sales Cart
+
+Modified:
+- src/components/pos/pos-workspace.tsx
+- tests/e2e/pos-interface.spec.ts
+
+Added:
+- src/modules/pos/pos-cart.ts
+- tests/unit/pos-cart.test.ts
+- docs/pos-sales-cart.md
+
+No database schema, migration, seed, dependency, package script, or permission changes.
+Apply by extracting the ZIP into the nasq-retail project root and replacing/adding the listed paths.

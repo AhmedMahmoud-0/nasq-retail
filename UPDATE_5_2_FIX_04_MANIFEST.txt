@@ -1,0 +1,17 @@
+Nasq Update 5.2 — Fix 04: POS Cart State + E2E Quantity Assertion
+
+Replace:
+- src/components/pos/pos-workspace.tsx
+- tests/e2e/pos-interface.spec.ts
+
+This consolidated E2E file retains the earlier fixes:
+- heading assertion scoped to #dashboard-content
+- quantity rendered as a span within a named group, not an extra status role
+- barcode success checked through the unique status element
+- variant dialog is explicitly awaited and SKU selection is scoped to the dialog
+- quantity assertions use stable test IDs on the matching cart line
+
+Application fix:
+- all cart changes now read from a synchronous ref-backed latest value before committing React state, avoiding stale-render updates during sequential operations.
+
+No schema, migration, dependency, or permission changes.

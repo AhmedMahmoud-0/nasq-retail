@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { BusinessSettingsForm } from "@/components/settings/business-settings-form";
+import { StorefrontCheckoutSettings } from "@/components/settings/storefront-checkout-settings";
 import { DashboardPageHeader } from "@/components/layout/dashboard-page-header";
 import { getBusinessSettings } from "@/modules/settings/business-settings";
+import { listStorefrontPaymentOptions, listStorefrontShippingOptions } from "@/modules/storefront/checkout";
 import { requirePagePermission } from "@/server/auth/session";
 
 export const metadata: Metadata = {
@@ -11,7 +13,11 @@ export const metadata: Metadata = {
 
 export default async function BusinessSettingsPage() {
   await requirePagePermission("settings.manage");
-  const data = await getBusinessSettings();
+  const [data, shippingOptions, paymentOptions] = await Promise.all([
+    getBusinessSettings(),
+    listStorefrontShippingOptions(true),
+    listStorefrontPaymentOptions(),
+  ]);
   const settings = data.settings ?? {
     storeName: "نَسَق",
     currencyCode: null,
@@ -34,6 +40,7 @@ export default async function BusinessSettingsPage() {
         description="إدارة اسم المتجر والعملة والمنطقة الزمنية، ومراجعة الفرع والمخزن الأساسيين."
       />
       <BusinessSettingsForm initialSettings={settings} primaryBranch={branch} />
+      <StorefrontCheckoutSettings initialShippingOptions={shippingOptions} initialPaymentOptions={paymentOptions} />
     </div>
   );
 }

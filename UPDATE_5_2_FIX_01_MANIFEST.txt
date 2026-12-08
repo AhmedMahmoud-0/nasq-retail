@@ -1,0 +1,5 @@
+Nasq Update 5.2 — Fix 01
+Replace:
+- src/components/pos/pos-workspace.tsx
+- tests/e2e/pos-interface.spec.ts
+No schema or migration changes.

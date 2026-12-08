@@ -1,0 +1,5 @@
+Update: 2.3 — Fix 02
+Files:
+- src/components/catalog/product-variants-management.tsx
+- UPDATE_2_3_FIX_02_APPLY.md
+Scope: Arabic success-message grammar only. No database changes.

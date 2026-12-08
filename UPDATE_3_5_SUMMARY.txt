@@ -1,0 +1,23 @@
+Nasq Update 3.5 — Cost Calculation
+
+Approved policy: Moving Weighted Average, applied per product variant in the primary warehouse.
+
+Implemented:
+- Decimal-based moving-average calculation after each physical supplier receipt.
+- Landed unit-cost calculation from line discounts, proportional invoice discount, and allocated invoice expenses.
+- Cost snapshots on inbound receipt and outbound stock movements.
+- Cost snapshots on reversal movements according to the current WAC / original outbound cost rules.
+- Inventory valuation per variant and priced inventory total in the warehouse dashboard.
+- Explicit warning and subtotal exclusion for legacy positive on-hand balances with unknown historic cost.
+- Display of landed unit cost in purchase invoice details and receipt history.
+- Enforcement of available-stock protection (on-hand cannot fall below reserved).
+- Unit, integration, and E2E coverage for varying purchase costs, landed-cost allocation, valuation, snapshots, and unvalued legacy quantities.
+
+The Sales/POS module does not yet exist in this project stage. Outbound stock movements now capture the cost snapshot that the future sale line must reference for COGS. General Ledger posting remains in the Accounting phase.
+
+Migration: 20261203001000_add_weighted_average_costing
+
+Verification performed in the authoring environment:
+- TypeScript/TSX syntax transpilation completed without parser diagnostics for all changed TypeScript files.
+- Full Prisma validation/generation, TypeScript typecheck, lint, unit/integration tests and Playwright could not be executed here: the project requires Node.js 24, while the available runtime is Node.js 22.16.0, and the mounted node_modules tree does not contain executable dependency packages.
+- Do not consider Update 3.5 closed until the commands in docs/UPDATE_3_5_APPLY.md pass in the project environment.

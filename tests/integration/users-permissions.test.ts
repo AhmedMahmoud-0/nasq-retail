@@ -30,8 +30,11 @@ describe("users and permissions database model", () => {
     });
     const permissionKeys = grants.map((grant) => grant.permission.key);
     expect(permissionKeys).toContain("pos.sales.create");
+    expect(permissionKeys).toContain("pos.sales.view");
     expect(permissionKeys).not.toContain("finance.view");
     expect(permissionKeys).not.toContain("finance.manage");
+    expect(permissionKeys).not.toContain("orders.view");
+    expect(permissionKeys).not.toContain("orders.manage");
   });
 
   it("keeps the customer role separate from administration permissions", async () => {
@@ -41,6 +44,9 @@ describe("users and permissions database model", () => {
     });
     const permissionKeys = grants.map((grant) => grant.permission.key);
     expect(permissionKeys).toContain("orders.view.own");
+    expect(permissionKeys).toContain("orders.create.own");
+    expect(permissionKeys).not.toContain("orders.view");
+    expect(permissionKeys).not.toContain("orders.manage");
     expect(permissionKeys).not.toContain("users.manage");
     expect(permissionKeys).not.toContain("finance.view");
   });

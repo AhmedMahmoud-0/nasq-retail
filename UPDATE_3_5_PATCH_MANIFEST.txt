@@ -1,0 +1,20 @@
+Nasq Update 3.5 — Cost Calculation
+
+Included paths:
+- prisma/schema.prisma
+- prisma/migrations/20261203001000_add_weighted_average_costing/migration.sql
+- src/modules/inventory/cost-calculations.ts
+- src/modules/inventory/inventory-management.ts
+- src/modules/inventory/stock-movements.ts
+- src/modules/purchasing/purchasing.ts
+- src/components/inventory/warehouse-inventory.tsx
+- src/components/purchasing/purchasing-management.tsx
+- tests/unit/cost-calculations.test.ts
+- tests/integration/purchasing.test.ts
+- tests/e2e/purchasing.spec.ts
+- tests/e2e/inventory.spec.ts
+- docs/inventory-costing.md
+- docs/UPDATE_3_5_APPLY.md
+
+This patch intentionally excludes generated Prisma Client output. Run db:generate after applying the migration.
+This patch does not include or overwrite the existing Update 3.4 dashboard-navigation test fix.

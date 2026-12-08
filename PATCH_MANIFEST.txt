@@ -1,0 +1,17 @@
+Nasq E2E Fix 03 — Navigation Waits and Locator Scoping
+
+Files to replace:
+- tests/e2e/cash-movements.spec.ts
+- tests/e2e/expenses.spec.ts
+- tests/e2e/journal-entries.spec.ts
+- tests/e2e/purchasing.spec.ts
+- tests/e2e/suppliers.spec.ts
+- tests/e2e/storefront-orders.spec.ts
+
+Changes:
+- Each affected sign-in helper now waits for the role-specific landing route after the successful authentication response.
+- The cashier cases explicitly wait for /dashboard/pos; admin sign-ins keep /dashboard.
+- The guest-order tracking assertion is scoped to the alert containing the validation message, excluding the empty Next.js route-announcer alert.
+- The admin order-management test waits for the /dashboard login redirect to finish before navigating to the filtered orders page.
+
+No application authorization behavior, production behavior, database schema, migrations, dependencies, .env, or database data is changed.

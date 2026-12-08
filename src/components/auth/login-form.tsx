@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
+import Link from "next/link";
 import { signIn } from "@/lib/auth-client";
+import { mergeGuestFavorites } from "@/lib/guest-favorites";
 
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -37,8 +39,18 @@ export function LoginForm() {
         return;
       }
 
-      // Force a fresh server request after Better Auth has set the session cookie.
-      window.location.assign("/dashboard");
+      // Ask the server for the role-safe landing page after the session cookie is set.
+      const sessionResponse = await fetch("/api/me", { cache: "no-store" });
+      if (!sessionResponse.ok) throw new Error("تعذر تحديد وجهة الحساب.");
+      const sessionResult = await sessionResponse.json();
+      const requested = new URLSearchParams(window.location.search).get("next");
+      const safeRequested = requested === "/account" || requested?.startsWith("/account/") ? requested : null;
+      const defaultPath = typeof sessionResult.data?.user?.defaultPath === "string"
+        ? sessionResult.data.user.defaultPath
+        : "/";
+      if (defaultPath === "/account") await mergeGuestFavorites();
+      const rolePath = defaultPath === "/account" && safeRequested ? safeRequested : defaultPath;
+      window.location.assign(rolePath);
     } catch {
       setError("تعذر تسجيل الدخول حاليًا. حاول مرة أخرى.");
     } finally {
@@ -100,9 +112,10 @@ export function LoginForm() {
         {isPending ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
       </button>
 
-      <p className="text-center text-xs leading-6 text-[#75695d]">
-        إنشاء الحسابات وإدارتها متاح للمستخدمين المصرح لهم فقط.
-      </p>
+      <div className="space-y-3 text-center text-sm">
+        <p className="text-[#75695d]">ليس لديك حساب؟ <Link href="/register" className="font-semibold text-[#292724] underline underline-offset-4">إنشاء حساب عميل</Link></p>
+        <p><Link href="/forgot-password" className="text-xs font-medium text-[#75695d] underline underline-offset-4">نسيت كلمة المرور؟</Link></p>
+      </div>
     </form>
   );
 }

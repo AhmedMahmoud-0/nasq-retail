@@ -1,0 +1,30 @@
+NASQ — PHASE 5 / UPDATE 5.1: POS INTERFACE
+
+Apply
+- Extract this ZIP directly into the existing nasq-retail project root.
+- Merge folders and replace only the files listed below.
+- Do not remove or replace any other project files.
+
+Added files
+- src/app/api/pos/catalog/route.ts
+- src/app/api/pos/catalog/products/[productId]/images/[imageId]/route.ts
+- src/app/dashboard/pos/page.tsx
+- src/components/pos/pos-workspace.tsx
+- src/modules/pos/pos-catalog-types.ts
+- src/modules/pos/pos-catalog-validation.ts
+- src/modules/pos/pos-catalog.ts
+- tests/e2e/pos-interface.spec.ts
+- tests/integration/pos-catalog.test.ts
+- tests/unit/pos-catalog-validation.test.ts
+- docs/pos-interface.md
+
+Replaced files
+- src/components/layout/dashboard-shell.tsx
+- src/modules/users/navigation.ts
+- tests/unit/dashboard-navigation.test.ts
+
+No changes to package.json, package-lock.json, Prisma schema, migrations, seeds, generated Prisma client, or environment variables.
+No npm install, prisma generate, migration, db push, reset, or seed command is required.
+
+The selected-items panel is temporary for Update 5.1. Sales cart transactions, checkout/payment,
+stock deduction, cashier shifts, and POS sales history remain in Updates 5.2–5.5 respectively.

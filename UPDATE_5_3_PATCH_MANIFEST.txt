@@ -1,0 +1,26 @@
+Nasq Update 5.3 — POS Checkout & Payment
+
+New files:
+- src/modules/pos/pos-checkout-validation.ts
+- src/modules/pos/pos-sales.ts
+- src/app/api/pos/payment-options/route.ts
+- src/app/api/pos/checkout/route.ts
+- prisma/migrations/20261207170000_add_pos_checkout_sales/migration.sql
+- tests/unit/pos-checkout-validation.test.ts
+- tests/integration/pos-checkout.test.ts
+- docs/pos-checkout-payment.md
+- UPDATE_5_3_APPLY.md
+- UPDATE_5_3_PATCH_MANIFEST.txt
+
+Replace existing files:
+- prisma/schema.prisma
+- src/modules/accounting/journal-entries.ts
+- src/components/pos/pos-workspace.tsx
+- tests/e2e/pos-interface.spec.ts
+
+Database changes:
+- Adds POS sale and item snapshot models with a unique idempotency key.
+- Adds a unique CashMovement-to-PosSale relation.
+- Adds POS_SALE to journal and cash movement source enums.
+- Adds the POS sale number sequence.
+- Does not add packages or alter existing permission definitions.

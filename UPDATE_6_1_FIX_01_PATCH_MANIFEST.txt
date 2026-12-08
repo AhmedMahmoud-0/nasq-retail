@@ -1,0 +1,11 @@
+Nasq Update 6.1 Fix 01 — Patch Manifest
+
+Replaced:
+  src/components/storefront/storefront-catalog-view.tsx
+  src/modules/storefront/storefront.ts
+
+Added:
+  UPDATE_6_1_FIX_01_APPLY.md
+  UPDATE_6_1_FIX_01_PATCH_MANIFEST.txt
+
+No database, schema, migration, package, or Next.js config changes.

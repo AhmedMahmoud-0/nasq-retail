@@ -1,0 +1,4 @@
+Nasq Update 5.2 — Fix 02
+Replace:
+- tests/e2e/pos-interface.spec.ts
+No application UI, API, schema, migration, dependency, or package changes.
